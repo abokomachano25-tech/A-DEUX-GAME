@@ -53,12 +53,15 @@ jobs:
 
       - name: Installer Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: ''
 
       - name: Installer les composants Android
         run: |
-          sdkmanager --install "platform-tools"
-          sdkmanager --install "platforms;android-35"
-          sdkmanager --install "build-tools;35.0.0"
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
       - name: Installer les dépendances
         working-directory: ${{ env.PROJECT_DIR }}
@@ -80,8 +83,12 @@ jobs:
       - name: Vérifier la présence de l'APK
         working-directory: ${{ env.PROJECT_DIR }}
         run: |
-          find app/build/outputs/apk -name "*.apk"
-          test -n "$(find app/build/outputs/apk -name '*.apk' -print -quit)"
+          APK=$(find app/build/outputs/apk/debug -name "*.apk" -print -quit)
+          if [ -z "$APK" ]; then
+            echo "ERREUR : aucun APK généré"
+            exit 1
+          fi
+          echo "APK généré : $APK"
 
       - name: Récupérer l'APK
         uses: actions/upload-artifact@v4
