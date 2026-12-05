@@ -40,6 +40,14 @@ jobs:
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "Projet trouvé dans : $PROJECT_DIR"
 
+      - name: Préparer les images utilisées par le jeu
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          mkdir -p src/assets
+          cp public/images/*.jpg src/assets/
+          echo "Images copiées dans src/assets :"
+          ls -1 src/assets
+
       - name: Installer Node.js
         uses: actions/setup-node@v4
         with:
